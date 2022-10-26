@@ -3,26 +3,25 @@ import { useQuery } from "@apollo/client";
 import { IMovie } from "../interfaces/IMovie";
 import SearchBar from "./SearchBar";
 import { MovieTableComp } from "./MovieTable";
+import { useState } from "react";
 
 interface Props {
   title: string;
-  offset: number
   setTitle: (value: string) => void;
-  setOffset: (value: number) => void;
-  setCurrentPage: (value: number) => void;
-  PAGE_SIZE: number;
-  currentPage: number;
-  loadedMoviesList: IMovie[]
 }
 
 function SearchByTitle(props: Props) {
-  console.log(props.title)
+  const [offset, setOffset] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const PAGE_SIZE = 10;
+  let loadedMoviesList: IMovie[] = [];
+
   const { loading, error, data } = useQuery(GET_MOVIES_BY_TITLE, {
     variables: {
       searchString: props.title,
       options: {
-        offset: props.currentPage * props.PAGE_SIZE,
-        limit: props.PAGE_SIZE,
+        offset: currentPage * PAGE_SIZE,
+        limit: PAGE_SIZE,
       }
     }
   });
@@ -31,9 +30,8 @@ function SearchByTitle(props: Props) {
   if (error) return <p>Error: {error.message}</p>;
 
   if (data) {
-    console.log(data)
     data.findMovieByTitle.forEach((movie: IMovie) => {
-      props.loadedMoviesList.push(movie);
+      loadedMoviesList.push(movie);
     })
   }
 
@@ -41,11 +39,11 @@ function SearchByTitle(props: Props) {
     <div>
       <SearchBar title={props.title} setTitle={props.setTitle} />
       <MovieTableComp
-        movieList={props.loadedMoviesList}
-        offset={props.offset}
-        setOffset={props.setOffset}
-        currentPage={props.currentPage}
-        setCurrentPage={props.setCurrentPage}
+        movieList={loadedMoviesList}
+        offset={offset}
+        setOffset={setOffset}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
       />
     </div>
   );
@@ -53,3 +51,4 @@ function SearchByTitle(props: Props) {
 }
 
 export default SearchByTitle;
+
